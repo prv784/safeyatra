@@ -1,0 +1,10 @@
+node_modules/
+.env
+.venv/
+__pycache__/
+*.pt
+backend/uploads/
+frontend/dist/
+.vercel/
+.github/modernize/
+.DS_Store

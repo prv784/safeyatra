@@ -1,0 +1,33 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), override: true });
+
+// A value still containing the placeholder from .env.example counts as "not set".
+const isReal = (value) => Boolean(value) && !String(value).startsWith('YOUR_');
+
+const config = {
+  port: Number(process.env.PORT) || 5000,
+  // Falls back to a local MongoDB so the project runs without extra setup.
+  mongoUri: isReal(process.env.MONGODB_URI) ? process.env.MONGODB_URI : 'mongodb://127.0.0.1:27017/safeyatra',
+  jwtSecret: process.env.JWT_SECRET,
+  clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
+  aiServiceUrl: process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000',
+  gemini: {
+    apiKey: isReal(process.env.GEMINI_API_KEY) ? process.env.GEMINI_API_KEY : '',
+    model: 'gemini-3.1-flash-lite',
+  },
+  email: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+    enabled: isReal(process.env.EMAIL_USER) && isReal(process.env.EMAIL_PASS),
+  },
+  uploadDir: path.join(__dirname, '..', '..', 'uploads'),
+};
+
+if (!isReal(config.jwtSecret) || config.jwtSecret.length < 16) {
+  console.error('\nJWT_SECRET is missing or still the placeholder value in backend/.env.');
+  console.error('Generate one with:');
+  console.error('  node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"\n');
+  process.exit(1);
+}
+
+module.exports = config;
