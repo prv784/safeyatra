@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { errorMessage } from '../../api/client.js';
 import { ErrorMessage, Field } from '../../components/ui.jsx';
@@ -8,6 +8,8 @@ import AuthShell from './AuthShell.jsx';
 export default function Register() {
   const { register, sendOtp } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const nextPath = location.state?.from;
   const [form, setForm] = useState({ name: '', email: '', otp: '', phone: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -80,7 +82,11 @@ export default function Register() {
         password: form.password,
         otp: form.otp.trim(),
       });
-      navigate('/dashboard', { replace: true });
+      const target =
+        typeof nextPath === 'string' && nextPath.startsWith('/') && !nextPath.startsWith('/admin')
+          ? nextPath
+          : '/dashboard';
+      navigate(target, { replace: true });
     } catch (err) {
       setError(errorMessage(err, 'Could not create your account.'));
     } finally {
@@ -89,7 +95,7 @@ export default function Register() {
   };
 
   return (
-    <AuthShell title="Create your account" subtitle="Verify your email with an OTP to get started." footer={<>Already registered? <Link to="/login" className="font-medium text-navy-700 hover:underline">Log in</Link></>}>
+    <AuthShell title="Create your account" subtitle="Verify your email with an OTP to get started." footer={<>Already registered? <Link to="/login" state={location.state} className="font-medium text-navy-700 hover:underline">Log in</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <ErrorMessage message={error} />
         {otpMessage && (

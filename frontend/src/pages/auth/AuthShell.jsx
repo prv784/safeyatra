@@ -1,16 +1,17 @@
+import { Link } from 'react-router-dom';
 import { LockKeyhole, ShieldCheck } from 'lucide-react';
 
 export default function AuthShell({ title, subtitle, children, footer, isAdmin = false }) {
   return (
     <div className="flex min-h-screen">
       <div className={`hidden w-5/12 flex-col justify-between p-10 text-navy-100 lg:flex ${isAdmin ? 'bg-navy-900' : 'bg-navy-800'}`}>
-        <div className="flex items-center gap-2.5 text-white">
+        <Link to="/" className="flex items-center gap-2.5 text-white hover:opacity-90">
           <ShieldCheck className="h-7 w-7 text-leaf-200" />
           <span className="text-lg font-semibold">SafeYatra</span>
           {isAdmin && (
             <span className="ml-1 rounded bg-white/10 px-2 py-0.5 text-xs font-medium text-navy-100">Admin</span>
           )}
-        </div>
+        </Link>
         <div>
           <p className="max-w-sm text-2xl font-semibold leading-snug text-white">
             {isAdmin ? 'Control room & incident response.' : 'Explore freely, travel safely.'}
@@ -27,13 +28,13 @@ export default function AuthShell({ title, subtitle, children, footer, isAdmin =
       </div>
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
-          <div className="mb-6 flex items-center gap-2 text-navy-800 lg:hidden">
+          <Link to="/" className="mb-6 flex items-center gap-2 text-navy-800 lg:hidden">
             <ShieldCheck className="h-6 w-6" />
             <span className="font-semibold">SafeYatra</span>
             {isAdmin && (
               <span className="rounded bg-navy-100 px-2 py-0.5 text-xs font-medium text-navy-800">Admin</span>
             )}
-          </div>
+          </Link>
           {isAdmin && (
             <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-navy-50 px-2.5 py-1 text-xs font-medium text-navy-700">
               <LockKeyhole className="h-3.5 w-3.5" />

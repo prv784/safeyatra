@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
 import Layout from './components/Layout.jsx';
 import { Spinner } from './components/ui.jsx';
+import Home from './pages/Home.jsx';
 import Login from './pages/auth/Login.jsx';
 import AdminLogin from './pages/auth/AdminLogin.jsx';
 import Register from './pages/auth/Register.jsx';
@@ -25,12 +26,21 @@ import Teams from './pages/admin/Teams.jsx';
 import Analytics from './pages/admin/Analytics.jsx';
 import Users from './pages/admin/Users.jsx';
 
-const home = (user) => (user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/login');
+const home = (user) => (user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/');
 
 function RoleRoute({ role }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <Spinner label="Checking your session..." />;
-  if (!user) return <Navigate to={role === 'admin' ? '/admin/login' : '/login'} replace />;
+  if (!user) {
+    return (
+      <Navigate
+        to={role === 'admin' ? '/admin/login' : '/login'}
+        state={{ from: location.pathname }}
+        replace
+      />
+    );
+  }
   if (user.role !== role) return <Navigate to={home(user)} replace />;
   return <Layout role={role} />;
 }
@@ -41,18 +51,13 @@ function GuestRoute({ children }) {
   return user ? <Navigate to={home(user)} replace /> : children;
 }
 
-function Landing() {
-  const { user, loading } = useAuth();
-  return loading ? <Spinner /> : <Navigate to={home(user)} replace />;
-}
-
 export default function App() {
   return (
     <AuthProvider>
       <NotificationProvider>
         <Toaster position="top-right" toastOptions={{ style: { fontSize: '14px' } }} />
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/admin/login" element={<GuestRoute><AdminLogin /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
@@ -81,7 +86,7 @@ export default function App() {
             <Route path="/admin/change-password" element={<ChangePasswordPage />} />
           </Route>
 
-          <Route path="*" element={<Landing />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </NotificationProvider>
     </AuthProvider>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { BarChart3, Bot, Camera, ClipboardList, FilePlus2, KeyRound, LayoutDashboard, LogOut, Map, Menu, ShieldAlert, ShieldCheck, Siren, User, Users, UsersRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SOSProvider, useSOS } from '../context/SOSContext.jsx';
@@ -43,12 +43,12 @@ function Shell({ nav, isTourist }) {
 
   const signOut = () => {
     logout();
-    navigate(isTourist ? '/login' : '/admin/login');
+    navigate(isTourist ? '/' : '/admin/login');
   };
 
   const sidebar = (
     <nav className="flex h-full flex-col bg-navy-800 text-navy-100">
-      <div className="flex items-center gap-2.5 px-5 py-4">
+      <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-5 py-4 hover:opacity-90">
         <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white/10">
           <ShieldCheck className="h-5 w-5 text-leaf-200" />
         </span>
@@ -56,7 +56,7 @@ function Shell({ nav, isTourist }) {
           <p className="font-semibold text-white">SafeYatra</p>
           <p className="text-xs text-navy-300">{isTourist ? 'Tourist' : 'Administrator'}</p>
         </div>
-      </div>
+      </Link>
       <ul className="flex-1 space-y-0.5 px-3 py-2">
         {nav.map(({ to, label, icon: Icon, end }) => (
           <li key={to}>
