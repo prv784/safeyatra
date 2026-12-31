@@ -18,6 +18,28 @@ function wrap(title, text) {
     <p style="white-space:pre-line;line-height:1.5;margin:0">${escapeHtml(text)}</p></div></div>`;
 }
 
+async function sendViaResend({ recipients, subject, text }) {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.email.resendApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: config.email.resendFrom,
+      to: recipients,
+      subject,
+      text,
+      html: wrap(subject, text),
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend returned ${response.status}: ${body}`);
+  }
+}
+
 // Never throws: a failed email must not break the request that triggered it.
 async function sendEmail({ to, subject, text }) {
   const recipients = [].concat(to).filter(Boolean);
@@ -27,13 +49,17 @@ async function sendEmail({ to, subject, text }) {
     return false;
   }
   try {
-    await getTransporter().sendMail({
-      from: `SafeYatra <${config.email.user}>`,
-      to: recipients.join(','),
-      subject,
-      text,
-      html: wrap(subject, text),
-    });
+    if (config.email.provider === 'resend') {
+      await sendViaResend({ recipients, subject, text });
+    } else {
+      await getTransporter().sendMail({
+        from: `SafeYatra <${config.email.user}>`,
+        to: recipients.join(','),
+        subject,
+        text,
+        html: wrap(subject, text),
+      });
+    }
     return true;
   } catch (err) {
     console.error('[email] could not send:', err.message);

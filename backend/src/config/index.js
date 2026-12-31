@@ -24,7 +24,16 @@ const config = {
   email: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
-    enabled: isReal(process.env.EMAIL_USER) && isReal(process.env.EMAIL_PASS),
+    resendApiKey: isReal(process.env.RESEND_API_KEY) ? process.env.RESEND_API_KEY : '',
+    resendFrom: isReal(process.env.RESEND_FROM) ? process.env.RESEND_FROM : 'SafeYatra <onboarding@resend.dev>',
+    get provider() {
+      if (this.resendApiKey) return 'resend';
+      if (isReal(this.user) && isReal(this.pass)) return 'smtp';
+      return null;
+    },
+    get enabled() {
+      return Boolean(this.provider);
+    },
   },
   uploadDir: isVercel ? path.join(os.tmpdir(), 'safeyatra-uploads') : path.join(__dirname, '..', '..', 'uploads'),
 };

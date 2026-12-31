@@ -37,7 +37,11 @@ async function issueOtp({ email, purpose, subject, textFor }) {
   const sent = await sendEmail({ to: email, subject, text: textFor(otp) });
   if (!sent && config.email.enabled) {
     await EmailOtp.deleteOne({ email, purpose });
-    throw new HttpError(502, 'Could not send verification email. Please check your email address.');
+    const hint =
+      config.email.provider === 'resend'
+        ? 'Check RESEND_API_KEY and RESEND_FROM settings.'
+        : 'Check EMAIL_USER / EMAIL_PASS (Gmail requires a valid App Password, and Render Free blocks SMTP).';
+    throw new HttpError(502, `Could not send verification email. ${hint}`);
   }
   if (!config.email.enabled) {
     console.log(`[otp:${purpose}] Code for ${email}: ${otp}`);

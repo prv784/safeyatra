@@ -66,7 +66,7 @@ async function start() {
   await connectDB();
   server.listen(config.port, () => {
     console.log(`SafeYatra API running on http://localhost:${config.port}`);
-    console.log(`Email notifications: ${config.email.enabled ? 'on' : 'off (add EMAIL_PASS to .env)'}`);
+    console.log(`Email notifications: ${config.email.enabled ? `on (${config.email.provider})` : 'off (set RESEND_API_KEY or EMAIL_PASS)'}`);
     console.log(`Gemini assistant:    ${config.gemini.apiKey ? 'on' : 'off, using built-in answers (add GEMINI_API_KEY to .env)'}`);
   });
 }
