@@ -1,6 +1,7 @@
 const fs = require('fs');
 const http = require('http');
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -10,6 +11,7 @@ const { initSocket } = require('./socket');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
+app.set('trust proxy', 1); // behind Railway/Render/Vercel proxy so rate limiting sees real client IPs
 fs.mkdirSync(config.uploadDir, { recursive: true });
 
 // Images and videos are loaded by the React app on another port, so allow cross-origin reads.
@@ -25,7 +27,26 @@ const authLimiter = rateLimit({
   message: { message: 'Too many attempts. Please wait a few minutes and try again.' },
 });
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
+app.get('/api/health', (req, res) =>
+  res.json({
+    status: 'ok',
+    time: new Date(),
+    db: mongoose.connection.readyState === 1 ? 'connected' : config.mongoUri ? 'disconnected' : 'not_configured',
+    email: config.email.enabled,
+    gemini: Boolean(config.gemini.apiKey),
+  })
+);
+
+// On Vercel (serverless), ensure MongoDB is connected lazily before handling API routes.
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
 app.use('/api/incidents', require('./routes/incidentRoutes'));
 app.use('/api/sos', require('./routes/sosRoutes'));
@@ -38,10 +59,11 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 app.use(notFound);
 app.use(errorHandler);
 
+const server = http.createServer(app);
+initSocket(server);
+
 async function start() {
   await connectDB();
-  const server = http.createServer(app);
-  initSocket(server);
   server.listen(config.port, () => {
     console.log(`SafeYatra API running on http://localhost:${config.port}`);
     console.log(`Email notifications: ${config.email.enabled ? 'on' : 'off (add EMAIL_PASS to .env)'}`);
@@ -49,5 +71,8 @@ async function start() {
   });
 }
 
-start();
-module.exports = app;
+if (require.main === module && !config.isVercel) {
+  start();
+}
+
+module.exports = server;

@@ -2,7 +2,8 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'safeyatra_token';
 
-const api = axios.create({ baseURL: `${import.meta.env.VITE_API_URL || ''}/api` });
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const api = axios.create({ baseURL: `${API_BASE}/api` });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -14,7 +15,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const onAuthPage = ['/login', '/register'].includes(window.location.pathname);
+    const onAuthPage = ['/login', '/admin/login', '/register', '/forgot-password', '/reset-password'].includes(window.location.pathname);
     if (error.response?.status === 401 && !onAuthPage && localStorage.getItem(TOKEN_KEY)) {
       localStorage.removeItem(TOKEN_KEY);
       window.location.assign('/login');
@@ -27,6 +28,6 @@ api.interceptors.response.use(
 export const errorMessage = (error, fallback = 'Something went wrong. Please try again.') =>
   error?.response?.data?.message || (error?.request && !error?.response ? 'Cannot reach the server. Check that the backend is running.' : fallback);
 
-export const mediaUrl = (path) => `${import.meta.env.VITE_API_URL || ''}/api${path}`;
+export const mediaUrl = (path) => `${API_BASE}/api${path}`;
 
 export default api;

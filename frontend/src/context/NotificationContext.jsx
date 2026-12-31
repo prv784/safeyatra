@@ -23,7 +23,11 @@ export function NotificationProvider({ children }) {
     if (!user) return undefined;
     load().catch(() => {});
 
-    const connection = io(import.meta.env.VITE_API_URL || '/', { auth: { token: localStorage.getItem(TOKEN_KEY) } });
+    const socketBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') || '/';
+    const connection = io(socketBase, {
+      auth: { token: localStorage.getItem(TOKEN_KEY) },
+      transports: ['websocket'],
+    });
     connection.on('notification', (note) => {
       setItems((prev) => (prev.some((n) => n._id === note._id) ? prev : [note, ...prev].slice(0, 30)));
       setUnread((count) => count + 1);

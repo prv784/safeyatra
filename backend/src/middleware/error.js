@@ -23,7 +23,8 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (status >= 500) console.error(err);
-  res.status(status).json({ message: status >= 500 ? 'Something went wrong on our side. Please try again.' : message });
+  const exposeMessage = status < 500 || (err.name === 'HttpError' && (status === 502 || status === 503));
+  res.status(status).json({ message: exposeMessage ? message : 'Something went wrong on our side. Please try again.' });
 };
 
 module.exports = { notFound, errorHandler };
